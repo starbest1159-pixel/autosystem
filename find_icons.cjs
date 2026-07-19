@@ -1,0 +1,12 @@
+const Icons = require("tdesign-icons-react");
+const names = Object.keys(Icons);
+console.log("Dashboard:", names.filter(n => n.includes("Dashboard") || n.includes("Layout")));
+console.log("Activity:", names.filter(n => n.includes("Activity") || n.includes("Chart") || n.includes("Trend")));
+console.log("Key:", names.filter(n => n.includes("Key") || n.includes("Password") || n.includes("Lock")));
+console.log("Globe:", names.filter(n => n.includes("Globe") || n.includes("Earth") || n.includes("Internet")));
+console.log("FileText:", names.filter(n => n.includes("File") || n.includes("Document")));
+console.log("Logout:", names.filter(n => n.includes("Logout") || n.includes("Exit") || n.includes("SignOut")));
+console.log("Mail:", names.filter(n => n.includes("Mail") || n.includes("Email")));
+console.log("Notification:", names.filter(n => n.includes("Notification") || n.includes("Bell")));
+console.log("CheckCircle:", names.filter(n => n.includes("CheckCircle")));
+console.log("User:", names.filter(n => n.includes("User")));

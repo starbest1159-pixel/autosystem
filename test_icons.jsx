@@ -1,0 +1,2 @@
+import * as Icons from "tdesign-icons-react";
+console.log(Object.keys(Icons).filter(k => k.includes("Play") || k.includes("Stop") || k.includes("Refresh") || k.includes("Secured") || k.includes("Search") || k.includes("Download") || k.includes("Delete") || k.includes("Setting") || k.includes("Data") || k.includes("Help") || k.includes("Server") || k.includes("Control") || k.includes("Chart") || k.includes("User")));

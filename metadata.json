@@ -1,0 +1,6 @@
+{
+  "name": "AutoMail Pro",
+  "description": "ระบบลงทะเบียนอีเมลอัตโนมัติพร้อมแดชบอร์ดหลัก รายการสถิติ และระบบแนะนำผู้ใช้งานใหม่",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
