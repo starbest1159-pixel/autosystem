@@ -1,7 +1,7 @@
 import React from 'react';
 import { 
   DashboardIcon, PlayIcon, ActivityIcon, SettingIcon, KeyIcon, InternetIcon, SecuredIcon, 
-  DataBaseIcon, DownloadIcon, FileIcon, UserIcon, LogoutIcon, MailIcon 
+  DataBaseIcon, DownloadIcon, FileIcon, UserIcon, LogoutIcon, MailIcon, HelpCircleIcon, ChatIcon
 } from 'tdesign-icons-react';
 import { UserProfile } from '../types';
 
@@ -19,6 +19,7 @@ export default function Sidebar({ activeTab, setActiveTab, currentUser, onLogout
     { id: 'dashboard', label: 'แดชบอร์ด', icon: DashboardIcon },
     { id: 'start', label: 'เริ่มงาน', icon: PlayIcon },
     { id: 'running', label: 'งานที่กำลังทำ', icon: ActivityIcon },
+    { id: 'aitools', label: 'ผู้ช่วย AI (Gemini)', icon: ChatIcon },
   ];
 
   const settingsNav = [
@@ -36,6 +37,7 @@ export default function Sidebar({ activeTab, setActiveTab, currentUser, onLogout
 
   const accountNav = [
     { id: 'profile', label: 'โปรไฟล์', icon: UserIcon },
+    { id: 'manual', label: 'คู่มือการใช้งาน', icon: HelpCircleIcon },
   ];
 
   const renderNavGroup = (items: { id: string; label: string; icon: React.ComponentType<{ size?: number; className?: string }> }[]) => {

@@ -3,15 +3,21 @@ import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import DashboardTab from './components/DashboardTab';
 import OnboardingTour from './components/OnboardingTour';
+import ScamWarningModal from './components/ScamWarningModal';
+import UserManualTab from './components/UserManualTab';
 import { 
   StartTab, RunningTasksTab, SettingsTab, EmailDbTab, LogsTab, ProfileTab 
 } from './components/SecondaryTabs';
+import AiToolsTab from './components/tabs/AiToolsTab';
+import Login from './components/Login';
 import { UserProfile, EmailRecord, LogEntry, SystemNotification, RegisterTaskConfig, ServiceType } from './types';
 import { 
   USER_PROFILES, DEFAULT_CONFIGS, INITIAL_RECORDS, INITIAL_LOGS, INITIAL_NOTIFICATIONS 
 } from './lib/state';
 
 export default function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  
   // Current active tab state
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   
@@ -52,6 +58,9 @@ export default function App() {
   
   // Tour state
   const [showTour, setShowTour] = useState<boolean>(false);
+  
+  // Scam warning state
+  const [showScamWarning, setShowScamWarning] = useState<boolean>(true);
   
   // Last updated timestamp
   const [lastUpdateTime, setLastUpdateTime] = useState<string>('');
@@ -716,6 +725,20 @@ export default function App() {
     setShowTour(true);
   };
 
+
+  const handleLogin = (password: string) => {
+    setIsAuthenticated(true);
+  };
+  
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    setActiveTab('dashboard');
+  };
+
+  if (!isAuthenticated) {
+    return <Login onLogin={handleLogin} />;
+  }
+
   return (
     <div className="flex bg-slate-100 text-slate-800 min-h-screen font-sans">
       
@@ -724,7 +747,7 @@ export default function App() {
         activeTab={activeTab} 
         setActiveTab={setActiveTab} 
         currentUser={currentUser}
-        onLogout={() => alert('ออกจากระบบจำลองเรียบร้อยแล้ว')}
+        onLogout={handleLogout}
         onShowTour={handleShowTourManual}
       />
 
@@ -735,8 +758,6 @@ export default function App() {
         <Header 
           activeTab={activeTab}
           currentUser={currentUser}
-          userProfiles={userProfiles}
-          onSwitchUser={handleSwitchUser}
           notifications={notifications}
           onMarkNotificationRead={handleMarkNotificationRead}
           onClearNotifications={handleClearNotifications}
@@ -844,13 +865,19 @@ export default function App() {
           {activeTab === 'profile' && (
             <ProfileTab 
               currentUser={currentUser}
-              userProfiles={userProfiles}
-              onSwitchUser={handleSwitchUser}
               onUpdateProfile={handleUpdateProfile}
               onAddProfile={handleAddProfile}
               onRemoveProfile={handleRemoveProfile}
               onShowTour={handleShowTourManual}
             />
+          )}
+          
+          {activeTab === 'aitools' && (
+            <AiToolsTab />
+          )}
+
+          {activeTab === 'manual' && (
+            <UserManualTab />
           )}
 
         </main>
@@ -865,6 +892,10 @@ export default function App() {
         />
       )}
 
+      {/* 4. Scam Warning Modal */}
+      {showScamWarning && (
+        <ScamWarningModal onClose={() => setShowScamWarning(false)} />
+      )}
     </div>
   );
 }

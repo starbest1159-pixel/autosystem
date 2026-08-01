@@ -6,8 +6,6 @@ import Tooltip from './Tooltip';
 interface HeaderProps {
   activeTab: string;
   currentUser: UserProfile;
-  userProfiles: UserProfile[];
-  onSwitchUser: (userId: string) => void;
   notifications: SystemNotification[];
   onMarkNotificationRead: (id: string) => void;
   onClearNotifications: () => void;
@@ -18,8 +16,6 @@ interface HeaderProps {
 export default function Header({
   activeTab,
   currentUser,
-  userProfiles,
-  onSwitchUser,
   notifications,
   onMarkNotificationRead,
   onClearNotifications,
@@ -156,67 +152,16 @@ export default function Header({
 
         {/* Multi-User Selector Badge matching DA top-right */}
         <div id="user-profile-header" className="relative">
-          <Tooltip content="สลับโปรไฟล์ผู้ใช้และแยกฐานข้อมูล">
-            <button
-              onClick={() => {
-                setShowProfileDropdown(!showProfileDropdown);
-                setShowNotifDropdown(false);
-              }}
-              className="flex items-center gap-2 bg-slate-50 hover:bg-slate-100 p-1.5 rounded-lg border border-slate-200 transition-all cursor-pointer shadow-sm"
-            >
-              <div className={`w-7 h-7 rounded-full ${currentUser.avatarColor} flex items-center justify-center text-white font-bold text-xs shadow-sm`}>
-                {getInitials(currentUser.name)}
-              </div>
-              <span className="text-slate-700 text-xs font-semibold pr-1.5 hidden md:inline">
-                {currentUser.name.split(' - ')[0]}
-              </span>
-            </button>
-          </Tooltip>
-
-          {showProfileDropdown && (
-            <div className="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-lg shadow-lg z-50 py-2">
-              <div className="px-4 py-2 border-b border-slate-100">
-                <span className="text-xs font-bold text-slate-500 block uppercase tracking-wider">สลับสิทธิ์การใช้งาน</span>
-                <span className="text-[10px] text-slate-400 mt-0.5 block">ระบบจะสลับและบันทึกข้อมูลแยกขาดจากกัน</span>
-              </div>
-              <div className="p-1">
-                {userProfiles.map((profile) => (
-                  <button
-                    key={profile.id}
-                    onClick={() => {
-                      onSwitchUser(profile.id);
-                      setShowProfileDropdown(false);
-                    }}
-                    className={`w-full flex items-center justify-between p-2 rounded-md transition-colors ${
-                      profile.id === currentUser.id 
-                        ? 'bg-slate-100 text-slate-900 font-semibold' 
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-800'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className={`w-6 h-6 rounded-full ${profile.avatarColor} flex items-center justify-center text-white font-bold text-[10px]`}>
-                        {getInitials(profile.name)}
-                      </div>
-                      <div className="flex flex-col text-left">
-                        <span className="text-xs">{profile.name}</span>
-                        <span className="text-[9px] text-slate-400">{profile.email}</span>
-                      </div>
-                    </div>
-                    {profile.id === currentUser.id && (
-                      <CheckCircleIcon size={14} className="text-indigo-600" />
-                    )}
-                  </button>
-                ))}
-              </div>
-              <div className="border-t border-slate-100 mt-2 pt-2 px-4 py-1 flex flex-col gap-1">
-                <p className="text-[9px] text-indigo-600 font-semibold">สถานะสิทธิ์การเข้าถึงข้อมูล:</p>
-                <p className="text-[9px] text-slate-500 leading-normal">
-                  บัญชีผู้ใช้แต่ละท่านถูกคัดแยกคีย์ฐานข้อมูลไม่ซ้ำกัน ข้อมูลส่วนตัวไม่ไหลรวมกัน
-                </p>
-              </div>
+          <div className="flex items-center gap-2 bg-slate-50 p-1.5 rounded-lg border border-slate-200 shadow-sm">
+            <div className={`w-7 h-7 rounded-full ${currentUser.avatarColor} flex items-center justify-center text-white font-bold text-xs shadow-sm`}>
+              {getInitials(currentUser.name)}
             </div>
-          )}
-        </div>
+            <span className="text-slate-700 text-xs font-semibold pr-1.5 hidden md:inline">
+              {currentUser.name.split(' - ')[0]}
+            </span>
+          </div>
+
+                  </div>
       </div>
     </header>
   );
