@@ -6,6 +6,8 @@ import {
 import { Button, Input, Select, Switch, Textarea, InputNumber, Pagination } from 'tdesign-react';
 import { UserProfile, EmailRecord, LogEntry, RegisterTaskConfig, ServiceType, NameFormatType } from '../types';
 import Tooltip from './Tooltip';
+import { GatewayMetricsChart } from './GatewayMetricsChart';
+import { AiPerformanceSummaryWidget } from './AiPerformanceSummaryWidget';
 
 interface DashboardTabProps {
   currentUser: UserProfile;
@@ -251,6 +253,22 @@ export default function DashboardTab({
           </div>
         </div>
       </div>
+
+      {/* AI Performance Log Analysis & Optimization Widget */}
+      <AiPerformanceSummaryWidget 
+        logs={logs} 
+        config={config} 
+        onChangeConfig={onChangeConfig} 
+        stats={{ 
+          total: simulationTotalCount || records.length, 
+          success: simulationSuccessCount || records.filter(r => r.status === 'สำเร็จ').length, 
+          fail: simulationFailCount || records.filter(r => r.status === 'ล้มเหลว').length, 
+          progress: simulationProgress 
+        }} 
+      />
+
+      {/* Recharts Gateway Latency & Stability Metrics Panel */}
+      <GatewayMetricsChart />
 
       {/* Row 2: Control, Options, Table */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">

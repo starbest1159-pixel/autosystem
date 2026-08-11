@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import DashboardTab from './components/DashboardTab';
@@ -10,6 +11,8 @@ import {
 } from './components/SecondaryTabs';
 import AiToolsTab from './components/tabs/AiToolsTab';
 import Login from './components/Login';
+import { DesktopCommandPalette } from './components/DesktopCommandPalette';
+import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
 import { UserProfile, EmailRecord, LogEntry, SystemNotification, RegisterTaskConfig, ServiceType } from './types';
 import { 
   USER_PROFILES, DEFAULT_CONFIGS, INITIAL_RECORDS, INITIAL_LOGS, INITIAL_NOTIFICATIONS 
@@ -61,6 +64,49 @@ export default function App() {
   
   // Scam warning state
   const [showScamWarning, setShowScamWarning] = useState<boolean>(true);
+
+  // Desktop Command Palette & Shortcuts Modal state
+  const [showCommandPalette, setShowCommandPalette] = useState<boolean>(false);
+  const [showShortcutsModal, setShowShortcutsModal] = useState<boolean>(false);
+
+  // Global Keyboard Shortcuts for PC Desktop control (Ctrl+K, Ctrl+1..8, ?)
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      // Ctrl+K / Cmd+K -> Toggle Command Palette
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setShowCommandPalette(prev => !prev);
+        return;
+      }
+
+      // If user is typing in an input or textarea, skip numeric navigation shortcuts
+      const activeTag = document.activeElement?.tagName.toLowerCase();
+      if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') {
+        return;
+      }
+
+      // Ctrl + 1..8 tab navigation
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
+        if (e.key === '1') { e.preventDefault(); setActiveTab('dashboard'); }
+        else if (e.key === '2') { e.preventDefault(); setActiveTab('start'); }
+        else if (e.key === '3') { e.preventDefault(); setActiveTab('running'); }
+        else if (e.key === '4') { e.preventDefault(); setActiveTab('aitools'); }
+        else if (e.key === '5') { e.preventDefault(); setActiveTab('config'); }
+        else if (e.key === '6') { e.preventDefault(); setActiveTab('proxy'); }
+        else if (e.key === '7') { e.preventDefault(); setActiveTab('emaildb'); }
+        else if (e.key === '8') { e.preventDefault(); setActiveTab('logs'); }
+      }
+
+      // '?' key to open keyboard shortcuts guide
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        setShowShortcutsModal(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, []);
   
   // Last updated timestamp
   const [lastUpdateTime, setLastUpdateTime] = useState<string>('');
@@ -713,6 +759,24 @@ export default function App() {
     });
   };
 
+  const handleImportAccountsFromAi = (newRecords: EmailRecord[]) => {
+    setRecords(prev => {
+      const updated = [...newRecords, ...prev];
+      localStorage.setItem(`automail_records_${currentUserId}`, JSON.stringify(updated));
+      return updated;
+    });
+    setLogs(prev => [
+      {
+        id: `log_ai_${Date.now()}`,
+        timestamp: new Date().toLocaleTimeString(),
+        message: `[Gemini AI] นำเข้าชุดข้อมูลบัญชีสร้างใหม่จำนวน ${newRecords.length} รายการเข้าสู่ฐานข้อมูลเรียบร้อย`,
+        type: 'success',
+        userId: currentUserId
+      },
+      ...prev
+    ]);
+  };
+
   // Onboarding completion
   const handleTourComplete = () => {
     setShowTour(false);
@@ -763,123 +827,137 @@ export default function App() {
           onClearNotifications={handleClearNotifications}
           onRefresh={updateTime}
           lastUpdateTime={lastUpdateTime}
+          onOpenCommandPalette={() => setShowCommandPalette(true)}
+          onOpenShortcutsModal={() => setShowShortcutsModal(true)}
         />
 
         {/* 2b. Scrollable View Container */}
-        <main className="flex-1 overflow-y-auto p-6 bg-slate-50">
-          
-          {activeTab === 'dashboard' && (
-            <DashboardTab 
-              currentUser={currentUser}
-              config={config}
-              onChangeConfig={handleChangeConfig}
-              records={records}
-              onDeleteRecord={handleDeleteRecord}
-              logs={logs}
-              onClearLogs={handleClearLogs}
-              isRunning={isRunning}
-              onStartSimulation={handleStartSimulation}
-              onStopSimulation={handleStopSimulation}
-              onResetSimulation={handleResetSimulation}
-              simulationProgress={simProgress}
-              simulationSuccessCount={simSuccess}
-              simulationFailCount={simFail}
-              simulationPendingCount={simPending}
-              simulationTotalCount={simTotal}
-              onExportData={triggerDownload}
-              onLoadProxy={handleLoadProxy}
-              notificationPermission={notificationPermission}
-              onRequestNotificationPermission={requestNotificationPermission}
-            />
-          )}
+        <main className="flex-1 overflow-y-auto p-6 bg-slate-50 relative">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 10, scale: 0.995 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.995 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full h-full"
+            >
+              {activeTab === 'dashboard' && (
+                <DashboardTab 
+                  currentUser={currentUser}
+                  config={config}
+                  onChangeConfig={handleChangeConfig}
+                  records={records}
+                  onDeleteRecord={handleDeleteRecord}
+                  logs={logs}
+                  onClearLogs={handleClearLogs}
+                  isRunning={isRunning}
+                  onStartSimulation={handleStartSimulation}
+                  onStopSimulation={handleStopSimulation}
+                  onResetSimulation={handleResetSimulation}
+                  simulationProgress={simProgress}
+                  simulationSuccessCount={simSuccess}
+                  simulationFailCount={simFail}
+                  simulationPendingCount={simPending}
+                  simulationTotalCount={simTotal}
+                  onExportData={triggerDownload}
+                  onLoadProxy={handleLoadProxy}
+                  notificationPermission={notificationPermission}
+                  onRequestNotificationPermission={requestNotificationPermission}
+                />
+              )}
 
-          {activeTab === 'start' && (
-            <StartTab 
-              config={config}
-              onChangeConfig={handleChangeConfig}
-              onStartSimulation={handleStartSimulation}
-              isRunning={isRunning}
-              setActiveTab={setActiveTab}
-            />
-          )}
+              {activeTab === 'start' && (
+                <StartTab 
+                  config={config}
+                  onChangeConfig={handleChangeConfig}
+                  onStartSimulation={handleStartSimulation}
+                  isRunning={isRunning}
+                  setActiveTab={setActiveTab}
+                />
+              )}
 
-          {activeTab === 'running' && (
-            <RunningTasksTab 
-              isRunning={isRunning}
-              onStopSimulation={handleStopSimulation}
-              onStartSimulation={handleStartSimulation}
-              simulationProgress={simProgress}
-              simulationSuccessCount={simSuccess}
-              simulationFailCount={simFail}
-              simulationTotalCount={simTotal}
-              config={config}
-            />
-          )}
+              {activeTab === 'running' && (
+                <RunningTasksTab 
+                  isRunning={isRunning}
+                  onStopSimulation={handleStopSimulation}
+                  onStartSimulation={handleStartSimulation}
+                  simulationProgress={simProgress}
+                  simulationSuccessCount={simSuccess}
+                  simulationFailCount={simFail}
+                  simulationTotalCount={simTotal}
+                  config={config}
+                />
+              )}
 
-          {(activeTab === 'config' || activeTab === 'apikeys' || activeTab === 'proxy' || activeTab === 'captcha') && (
-            <SettingsTab 
-              subType={activeTab as 'config' | 'apikeys' | 'proxy' | 'captcha'}
-              config={config}
-              onChangeConfig={handleChangeConfig}
-              onLoadProxy={handleLoadProxy}
-            />
-          )}
+              {(activeTab === 'config' || activeTab === 'apikeys' || activeTab === 'proxy' || activeTab === 'captcha') && (
+                <SettingsTab 
+                  subType={activeTab as 'config' | 'apikeys' | 'proxy' | 'captcha'}
+                  config={config}
+                  onChangeConfig={handleChangeConfig}
+                  onLoadProxy={handleLoadProxy}
+                />
+              )}
 
-          {activeTab === 'emaildb' && (
-            <EmailDbTab 
-              records={records}
-              onDeleteRecord={handleDeleteRecord}
-              onExportData={triggerDownload}
-            />
-          )}
+              {activeTab === 'emaildb' && (
+                <EmailDbTab 
+                  records={records}
+                  onDeleteRecord={handleDeleteRecord}
+                  onExportData={triggerDownload}
+                />
+              )}
 
-          {activeTab === 'export' && (
-            <div className="max-w-2xl mx-auto bg-white border border-slate-200 p-6 rounded-lg text-slate-800 shadow-sm">
-              <h3 className="font-bold text-sm uppercase tracking-wider font-display mb-2">ส่งออกฐานข้อมูลจำลอง</h3>
-              <p className="text-xs text-slate-500 mb-5">เลือกส่งออกรายการอีเมลพร้อมรหัสผ่านที่จัดเก็บแยกกลุ่ม Tenant ID ปัจจุบัน</p>
+              {activeTab === 'export' && (
+                <div className="max-w-2xl mx-auto bg-white border border-slate-200 p-6 rounded-lg text-slate-800 shadow-sm">
+                  <h3 className="font-bold text-sm uppercase tracking-wider font-display mb-2">ส่งออกฐานข้อมูลจำลอง</h3>
+                  <p className="text-xs text-slate-500 mb-5">เลือกส่งออกรายการอีเมลพร้อมรหัสผ่านที่จัดเก็บแยกกลุ่ม Tenant ID ปัจจุบัน</p>
+                  
+                  <div className="flex flex-col gap-3">
+                    <button 
+                      onClick={triggerDownload}
+                      className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-3 rounded text-center transition-all cursor-pointer shadow-sm"
+                    >
+                      ดาวน์โหลดข้อมูลทั้งหมดรูปแบบ JSON
+                    </button>
+                    <button 
+                      onClick={() => alert('ไฟล์ CSV กำลังจัดพิมพ์บนเซิร์ฟเวอร์สำรอง')}
+                      className="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs py-3 rounded text-center transition-all cursor-pointer shadow-sm"
+                    >
+                      จัดเตรียมรายงานรูปแบบ Excel / CSV
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'logs' && (
+                <LogsTab 
+                  logs={logs}
+                  onClearLogs={handleClearLogs}
+                />
+              )}
+
+              {activeTab === 'profile' && (
+                <ProfileTab 
+                  currentUser={currentUser}
+                  onUpdateProfile={handleUpdateProfile}
+                  onAddProfile={handleAddProfile}
+                  onRemoveProfile={handleRemoveProfile}
+                  onShowTour={handleShowTourManual}
+                />
+              )}
               
-              <div className="flex flex-col gap-3">
-                <button 
-                  onClick={triggerDownload}
-                  className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-3 rounded text-center transition-all cursor-pointer shadow-sm"
-                >
-                  ดาวน์โหลดข้อมูลทั้งหมดรูปแบบ JSON
-                </button>
-                <button 
-                  onClick={() => alert('ไฟล์ CSV กำลังจัดพิมพ์บนเซิร์ฟเวอร์สำรอง')}
-                  className="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs py-3 rounded text-center transition-all cursor-pointer shadow-sm"
-                >
-                  จัดเตรียมรายงานรูปแบบ Excel / CSV
-                </button>
-              </div>
-            </div>
-          )}
+              {activeTab === 'aitools' && (
+                <AiToolsTab 
+                  logs={logs} 
+                  onImportAccounts={handleImportAccountsFromAi} 
+                />
+              )}
 
-          {activeTab === 'logs' && (
-            <LogsTab 
-              logs={logs}
-              onClearLogs={handleClearLogs}
-            />
-          )}
-
-          {activeTab === 'profile' && (
-            <ProfileTab 
-              currentUser={currentUser}
-              onUpdateProfile={handleUpdateProfile}
-              onAddProfile={handleAddProfile}
-              onRemoveProfile={handleRemoveProfile}
-              onShowTour={handleShowTourManual}
-            />
-          )}
-          
-          {activeTab === 'aitools' && (
-            <AiToolsTab />
-          )}
-
-          {activeTab === 'manual' && (
-            <UserManualTab />
-          )}
-
+              {activeTab === 'manual' && (
+                <UserManualTab />
+              )}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 
@@ -896,6 +974,24 @@ export default function App() {
       {showScamWarning && (
         <ScamWarningModal onClose={() => setShowScamWarning(false)} />
       )}
+
+      {/* 5. Desktop Command Palette (Ctrl+K) */}
+      <DesktopCommandPalette
+        isOpen={showCommandPalette}
+        onClose={() => setShowCommandPalette(false)}
+        setActiveTab={setActiveTab}
+        isRunning={isRunning}
+        onStartSimulation={handleStartSimulation}
+        onStopSimulation={handleStopSimulation}
+        onRefresh={updateTime}
+        onShowShortcuts={() => setShowShortcutsModal(true)}
+      />
+
+      {/* 6. PC Keyboard Shortcuts Guide Modal (?) */}
+      <KeyboardShortcutsModal
+        isOpen={showShortcutsModal}
+        onClose={() => setShowShortcutsModal(false)}
+      />
     </div>
   );
 }

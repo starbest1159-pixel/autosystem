@@ -3,6 +3,7 @@ import {
   SettingIcon, KeyIcon, InternetIcon, SecuredIcon, SaveIcon, CheckCircleIcon
 } from 'tdesign-icons-react';
 import { RegisterTaskConfig } from '../../types';
+import { CreateMultiPathGatewayLineWizard } from '../CreateMultiPathGatewayLineWizard';
 
 interface SettingsTabProps {
   subType: 'config' | 'proxy' | 'apikeys' | 'captcha';
@@ -101,10 +102,23 @@ export function SettingsTab({ subType, config, onChangeConfig, onLoadProxy }: Se
             
             <button 
               onClick={handleSave}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded text-xs font-bold transition-colors flex items-center gap-1.5"
+              className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               {saveSuccess ? <span className="text-emerald-300">บันทึกสำเร็จ</span> : "บันทึกและตรวจสอบ"}
             </button>
+          </div>
+
+          {/* 4-Step Wizard for Tencent EdgeOne CreateMultiPathGatewayLine */}
+          <div className="mt-6 pt-6 border-t border-slate-800">
+            <CreateMultiPathGatewayLineWizard
+              onAddProxyToPool={(newAddress) => {
+                const updated = proxyInput ? `${proxyInput}\n${newAddress}` : newAddress;
+                setProxyInput(updated);
+                onLoadProxy(updated);
+                setSaveSuccess(true);
+                setTimeout(() => setSaveSuccess(false), 2000);
+              }}
+            />
           </div>
         </div>
       )}

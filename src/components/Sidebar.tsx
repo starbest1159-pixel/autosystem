@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { 
   DashboardIcon, PlayIcon, ActivityIcon, SettingIcon, KeyIcon, InternetIcon, SecuredIcon, 
   DataBaseIcon, DownloadIcon, FileIcon, UserIcon, LogoutIcon, MailIcon, HelpCircleIcon, ChatIcon
@@ -50,14 +51,23 @@ export default function Sidebar({ activeTab, setActiveTab, currentUser, onLogout
             <li key={item.id}>
               <button
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-medium transition-all ${
+                className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer select-none ${
                   isActive 
-                    ? 'bg-slate-100 text-slate-900 border-l-2 border-indigo-600 font-semibold shadow-sm' 
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                    ? 'text-indigo-950 font-semibold shadow-xs' 
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
                 }`}
               >
-                <Icon size={16} className={isActive ? 'text-indigo-600' : 'text-slate-400'} />
-                <span>{item.label}</span>
+                {isActive && (
+                  <motion.div
+                    layoutId="sidebarActivePill"
+                    className="absolute inset-0 bg-slate-200/80 border-l-3 border-indigo-600 rounded-md"
+                    transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-3">
+                  <Icon size={16} className={isActive ? 'text-indigo-600' : 'text-slate-400'} />
+                  <span>{item.label}</span>
+                </span>
               </button>
             </li>
           );

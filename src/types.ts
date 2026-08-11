@@ -35,6 +35,9 @@ export interface RegisterTaskConfig {
   autoExport: boolean;
   proxyText: string;
   browserNotification: boolean;
+  threads?: number;
+  delayMs?: number;
+  timeoutSec?: number;
 }
 
 export interface EmailRecord {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NotificationIcon, RefreshIcon, CheckCircleIcon, DataBaseIcon } from 'tdesign-icons-react';
+import { NotificationIcon, RefreshIcon, CheckCircleIcon, DataBaseIcon, SearchIcon } from 'tdesign-icons-react';
 import { UserProfile, SystemNotification } from '../types';
 import Tooltip from './Tooltip';
 
@@ -11,6 +11,8 @@ interface HeaderProps {
   onClearNotifications: () => void;
   onRefresh: () => void;
   lastUpdateTime: string;
+  onOpenCommandPalette?: () => void;
+  onOpenShortcutsModal?: () => void;
 }
 
 export default function Header({
@@ -20,7 +22,9 @@ export default function Header({
   onMarkNotificationRead,
   onClearNotifications,
   onRefresh,
-  lastUpdateTime
+  lastUpdateTime,
+  onOpenCommandPalette,
+  onOpenShortcutsModal
 }: HeaderProps) {
   const [showNotifDropdown, setShowNotifDropdown] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
@@ -74,6 +78,20 @@ export default function Header({
             <span className="font-semibold">ระบบแยกโปรไฟล์เด็ดขาด (Sandbox Mode)</span>
           </div>
         </Tooltip>
+
+        {/* Command Palette Trigger Button */}
+        {onOpenCommandPalette && (
+          <Tooltip content="สั่งการด่วนด้วยคีย์บอร์ด (Ctrl+K)">
+            <button
+              onClick={onOpenCommandPalette}
+              className="hidden sm:flex items-center gap-2 bg-slate-100 hover:bg-slate-200/80 text-slate-600 text-xs px-3 py-1.5 rounded-md border border-slate-200 transition-all cursor-pointer shadow-2xs font-sans"
+            >
+              <SearchIcon size={14} className="text-slate-400" />
+              <span>สั่งการด่วน...</span>
+              <kbd className="text-[10px] bg-white border border-slate-300 px-1.5 py-0.2 rounded font-mono font-semibold text-slate-500 shadow-2xs">Ctrl K</kbd>
+            </button>
+          </Tooltip>
+        )}
 
         {/* Live Status Indicator */}
         <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-md border border-slate-200">
