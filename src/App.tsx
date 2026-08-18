@@ -13,6 +13,7 @@ import AiToolsTab from './components/tabs/AiToolsTab';
 import Login from './components/Login';
 import { DesktopCommandPalette } from './components/DesktopCommandPalette';
 import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
+import { SmartVoiceAdvisor } from './components/SmartVoiceAdvisor';
 import { UserProfile, EmailRecord, LogEntry, SystemNotification, RegisterTaskConfig, ServiceType } from './types';
 import { 
   USER_PROFILES, DEFAULT_CONFIGS, INITIAL_RECORDS, INITIAL_LOGS, INITIAL_NOTIFICATIONS 
@@ -68,6 +69,7 @@ export default function App() {
   // Desktop Command Palette & Shortcuts Modal state
   const [showCommandPalette, setShowCommandPalette] = useState<boolean>(false);
   const [showShortcutsModal, setShowShortcutsModal] = useState<boolean>(false);
+  const [showVoiceAdvisorModal, setShowVoiceAdvisorModal] = useState<boolean>(false);
 
   // Global Keyboard Shortcuts for PC Desktop control (Ctrl+K, Ctrl+1..8, ?)
   useEffect(() => {
@@ -829,6 +831,7 @@ export default function App() {
           lastUpdateTime={lastUpdateTime}
           onOpenCommandPalette={() => setShowCommandPalette(true)}
           onOpenShortcutsModal={() => setShowShortcutsModal(true)}
+          onOpenVoiceAdvisor={() => setShowVoiceAdvisorModal(true)}
         />
 
         {/* 2b. Scrollable View Container */}
@@ -991,6 +994,22 @@ export default function App() {
       <KeyboardShortcutsModal
         isOpen={showShortcutsModal}
         onClose={() => setShowShortcutsModal(false)}
+      />
+
+      {/* 7. Smart AI Voice Advisor (Audio Output Only) */}
+      <SmartVoiceAdvisor
+        logs={logs}
+        config={config}
+        stats={{
+          total: simTotal || records.length,
+          success: simSuccess || records.filter(r => r.status === 'สำเร็จ').length,
+          fail: simFail || records.filter(r => r.status === 'ล้มเหลว').length,
+          progress: simProgress
+        }}
+        activeTab={activeTab}
+        isRunning={isRunning}
+        isOpenExternal={showVoiceAdvisorModal}
+        onCloseExternal={() => setShowVoiceAdvisorModal(false)}
       />
     </div>
   );

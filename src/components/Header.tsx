@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NotificationIcon, RefreshIcon, CheckCircleIcon, DataBaseIcon, SearchIcon } from 'tdesign-icons-react';
+import { NotificationIcon, RefreshIcon, CheckCircleIcon, DataBaseIcon, SearchIcon, SoundIcon } from 'tdesign-icons-react';
 import { UserProfile, SystemNotification } from '../types';
 import Tooltip from './Tooltip';
 
@@ -13,6 +13,7 @@ interface HeaderProps {
   lastUpdateTime: string;
   onOpenCommandPalette?: () => void;
   onOpenShortcutsModal?: () => void;
+  onOpenVoiceAdvisor?: () => void;
 }
 
 export default function Header({
@@ -24,7 +25,8 @@ export default function Header({
   onRefresh,
   lastUpdateTime,
   onOpenCommandPalette,
-  onOpenShortcutsModal
+  onOpenShortcutsModal,
+  onOpenVoiceAdvisor
 }: HeaderProps) {
   const [showNotifDropdown, setShowNotifDropdown] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
@@ -89,6 +91,19 @@ export default function Header({
               <SearchIcon size={14} className="text-slate-400" />
               <span>สั่งการด่วน...</span>
               <kbd className="text-[10px] bg-white border border-slate-300 px-1.5 py-0.2 rounded font-mono font-semibold text-slate-500 shadow-2xs">Ctrl K</kbd>
+            </button>
+          </Tooltip>
+        )}
+
+        {/* AI Voice Advisor Trigger Button */}
+        {onOpenVoiceAdvisor && (
+          <Tooltip content="ศูนย์คำแนะนำและรายงานด้วยเสียง AI">
+            <button
+              onClick={onOpenVoiceAdvisor}
+              className="flex items-center gap-1.5 bg-indigo-900/90 hover:bg-indigo-800 text-indigo-100 text-xs px-3 py-1.5 rounded-md border border-indigo-500/40 transition-all cursor-pointer shadow-xs font-sans"
+            >
+              <SoundIcon size={14} className="text-indigo-300 animate-pulse" />
+              <span className="font-semibold text-[11px]">AI เสียงพูด</span>
             </button>
           </Tooltip>
         )}

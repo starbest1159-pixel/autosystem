@@ -420,6 +420,62 @@ ${logText}
     }
   });
 
+  // 8.2 Smart AI Voice Advisor Route (Generates natural speech scripts for Web Speech Synthesis)
+  app.post("/api/gemini/smart-voice-advisor", async (req, res) => {
+    try {
+      const { query, context } = req.body;
+
+      const logSummary = Array.isArray(context?.logs)
+        ? context.logs.slice(-5).map((l: any) => l.message || l.text).join(", ")
+        : "ไม่มีบันทึกข้อผิดพลาด";
+
+      const prompt = `คุณคือ "จารวิส AI Voice Advisor" ผู้ช่วยอัจฉริยะประจำระบบ AutoMail Pro สำหรับควบคุมระบบด้วยเสียงบนคอมพิวเตอร์
+
+[สถานะระบบปัจจุบัน]
+- หน้าที่กำลังเปิด: ${context?.activeTab || 'Dashboard'}
+- สถานะงาน: ${context?.isRunning ? 'กำลังประมวลผลอยู่' : 'สแตนด์บาย (ว่าง)'}
+- สถิติ: สมัครสำเร็จ ${context?.stats?.success || 0} บัญชี, ล้มเหลว ${context?.stats?.fail || 0} บัญชี
+- คอนฟิก: ${context?.config?.threads || 5} เธรด, Delay ${context?.config?.delayMs || 2000}ms
+- บันทึกล่าสุด: ${logSummary}
+
+[คำถาม/คำขอจากผู้ใช้]
+${query || 'วิเคราะห์สถานะระบบ และให้คำแนะนำแบบเสียงพูดสั้นๆ'}
+
+คำสั่งสำคัญ:
+1. ให้เขียนคำตอบเป็น "สคริปต์คำพูดภาษาไทย" สำหรับนำไปอ่านออกเสียง (Speech Synthesis/Voice Output) สั้น กระชับ ตรงประเด็น
+2. ความยาวไม่เกิน 2-4 ประโยค
+3. ห้ามใช้มาร์กดาวน์ ห้ามใส่เครื่องหมายสัญลักษณ์พิเศษ เช่น *, #, -, [], {} เพื่อให้เสียงพูดราบรื่นเป็นธรรมชาติ
+4. ใช้น้ำเสียงเป็นกันเอง สุภาพ และฉลาดไบรท์ที่สุด`;
+
+      let speechScript = "";
+      try {
+        const response = await getAI().models.generateContent({
+          model: "gemini-3.6-flash",
+          contents: prompt,
+        });
+        speechScript = response.text || "ระบบทำงานในเกณฑ์ปกติครับ พร้อมรับคำสั่งถัดไปผ่านทางเสียงพูดครับ";
+      } catch (err: any) {
+        console.warn("Voice advisor fallback:", err);
+        const response = await getAI().models.generateContent({
+          model: "gemini-3.1-flash-lite",
+          contents: prompt,
+        });
+        speechScript = response.text || "ระบบทำงานราบรื่นดีครับ ไม่พบข้อผิดพลาดร้ายแรงครับ";
+      }
+
+      // Clean markdown tags if any returned by LLM
+      speechScript = speechScript.replace(/[\*#_`~\[\]\(\)\{\}]/g, '').trim();
+
+      res.json({
+        speechScript,
+        timestamp: new Date().toISOString()
+      });
+    } catch (e: any) {
+      console.error("Smart Voice Advisor Route Error:", e);
+      res.status(500).json({ error: e.message });
+    }
+  });
+
   // 9. Tencent EdgeOne CreateMultiPathGatewayLine API Route
   app.post("/api/tencent/create-gateway-line", async (req, res) => {
     try {
